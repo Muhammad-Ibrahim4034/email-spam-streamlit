@@ -3,10 +3,12 @@ import pickle
 import torch
 import numpy as np
 import pandas as pd
-from transformers import BertTokenizer
+from transformers import AutoTokenizer
 from utils import clean_text, encode_bilstm
 from models import ANNClassifier, BiLSTMClassifier, BERTClassifier
 from scipy.special import expit
+import os
+import gdown
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -32,9 +34,23 @@ def load_everything():
     bilstm.load_state_dict(torch.load("models/best_bilstm.pth")["model_state_dict"])
     bilstm.eval()
 
-    tokenizer = BertTokenizer.from_pretrained("bert-base-uncased")
+    BERT_MODEL_PATH = "models/best_bert.pth"
+    FILE_ID = "10l6HOSAgpwfEsKHRHnzEVomjhob7nDR-"
+
+    if not os.path.exists(BERT_MODEL_PATH) or os.path.getsize(BERT_MODEL_PATH) < 100_000_000:
+        os.makedirs("models", exist_ok=True)
+        gdown.download(
+            f"https://drive.google.com/uc?id={FILE_ID}",
+            BERT_MODEL_PATH,
+            quiet=False,
+            fuzzy=True
+        )
+
+    tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
+
     bert = BERTClassifier().to(DEVICE)
-    bert.load_state_dict(torch.load("models/best_bert.pth")["model_state_dict"])
+    checkpoint = torch.load(BERT_MODEL_PATH, map_location=DEVICE)
+    bert.load_state_dict(checkpoint["model_state_dict"])
     bert.eval()
 
     return tfidf, classical, ann, bilstm, bert, tokenizer, vocab
