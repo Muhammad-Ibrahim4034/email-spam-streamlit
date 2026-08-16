@@ -377,3 +377,7 @@ This project demonstrates that **deep contextual modeling** using BiLSTM and BER
 4. Apache SpamAssassin Public Corpus
 5. Bojanowski et al., *FastText*, 2017
 
+## Output:
+
+<img width="1870" height="823" alt="output" src="https://github.com/user-attachments/assets/ee53832a-0e50-4f0f-a495-25cbc712eb3c" />
+
